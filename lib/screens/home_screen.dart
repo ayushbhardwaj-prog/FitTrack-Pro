@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/daily_workout_stats.dart';
 import '../providers/workout_provider.dart';
 import '../widgets/progress_dashboard.dart';
+import 'workout_planner_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onWorkoutPressed;
@@ -32,14 +34,15 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<WorkoutProvider>();
 
-    final history = provider.workoutHistory;
-    final lastWorkout = history.isNotEmpty ? history.first : null;
+    final dailyStats = provider.todayStats;
+    final todaysWorkouts = provider.workoutHistory
+        .where((session) => DailyWorkoutStats.isDateToday(session.date))
+        .toList();
+    final lastWorkout = todaysWorkouts.isNotEmpty ? todaysWorkouts.first : null;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text("FitTrack Pro"),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(18),
@@ -57,11 +60,11 @@ class HomeScreen extends StatelessWidget {
 
             const SizedBox(height: 4),
 
-            const Text(
+            Text(
               "Welcome back, Ayush",
               style: TextStyle(
                 fontSize: 18,
-                color: Colors.grey,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
 
@@ -69,9 +72,9 @@ class HomeScreen extends StatelessWidget {
 
             Text(
               getMotivation(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
-                color: Colors.grey,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -89,10 +92,63 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 15),
 
             ProgressDashboard(
-              volume: provider.totalVolume,
-              sets: provider.totalSets,
-              exercises: provider.totalExercises,
-              workouts: provider.totalWorkouts,
+              calories: dailyStats.caloriesBurned,
+              sets: dailyStats.setsCompleted,
+              exercises: dailyStats.exercisesCompleted,
+              durationSeconds: dailyStats.workoutDurationSeconds,
+            ),
+
+            const SizedBox(height: 22),
+
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Container(
+                color: Theme.of(context).colorScheme.surface,
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Icon(Icons.auto_awesome, color: Theme.of(context).colorScheme.primary, size: 28),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          'Workout Planner',
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 22, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ]),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Build a training plan around your goals.',
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 15),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => const WorkoutPlannerScreen(),
+                        )),
+                        icon: const Icon(Icons.tune),
+                        label: const Text('Open Planner'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                          foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
 
             const SizedBox(height: 30),
@@ -125,10 +181,10 @@ class HomeScreen extends StatelessWidget {
                           color: Colors.white,
                         ),
                       ),
-                      title: const Text("Workouts Completed"),
-                      subtitle: const Text("Today's sessions"),
+                      title: const Text("Workouts Today"),
+                      subtitle: const Text("Completed and active sessions"),
                       trailing: Text(
-                        provider.totalWorkouts.toString(),
+                        dailyStats.workoutsToday.toString(),
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -137,69 +193,6 @@ class HomeScreen extends StatelessWidget {
                     ),
 
                     const Divider(),
-
-                    ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: Colors.orange,
-                        child: Icon(
-                          Icons.accessibility_new,
-                          color: Colors.white,
-                        ),
-                      ),
-                      title: const Text("Exercises Completed"),
-                      subtitle: const Text("Total exercises"),
-                      trailing: Text(
-                        provider.totalExercises.toString(),
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-
-                    const Divider(),
-
-                    ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: Colors.deepPurple,
-                        child: Icon(
-                          Icons.monitor_weight,
-                          color: Colors.white,
-                        ),
-                      ),
-                      title: const Text("Total Volume"),
-                      subtitle: const Text("Weight lifted"),
-                      trailing: Text(
-                        "${provider.totalVolume.toInt()} kg",
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-
-                    if (lastWorkout != null) ...[
-                      const Divider(),
-
-                      ListTile(
-                        leading: const CircleAvatar(
-                          backgroundColor: Colors.blue,
-                          child: Icon(
-                            Icons.timer,
-                            color: Colors.white,
-                          ),
-                        ),
-                        title: const Text("Workout Duration"),
-                        subtitle: const Text("Latest workout"),
-                        trailing: Text(
-                          "${lastWorkout.durationMinutes} min",
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
 
                     const SizedBox(height: 16),
 
@@ -249,7 +242,7 @@ class HomeScreen extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.all(20),
               child: Text(
-                "No workouts completed yet 💪",
+                "No workout sessions completed today.",
                 style: TextStyle(fontSize: 18),
               ),
             ),
@@ -259,7 +252,7 @@ class HomeScreen extends StatelessWidget {
             children: [
 
               const Text(
-                "Last Workout",
+                "Latest Workout Today",
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -330,27 +323,35 @@ class HomeScreen extends StatelessWidget {
                 children: [
 
                   _buildChip(
+                    context,
                     Icons.sports_gymnastics,
-                    "${lastWorkout.totalExercises}",
+                    lastWorkout.endedEarly
+                        ? "${lastWorkout.completedExercises}/${lastWorkout.expectedExerciseCount}"
+                        : "${lastWorkout.totalExercises}",
                     "Exercises",
                     Colors.blue,
                   ),
 
                   _buildChip(
+                    context,
                     Icons.layers,
-                    "${lastWorkout.totalSets}",
+                    lastWorkout.endedEarly
+                        ? "${lastWorkout.totalSets}/${lastWorkout.expectedSetCount}"
+                        : "${lastWorkout.totalSets}",
                     "Sets",
                     Colors.blue,
                   ),
 
                   _buildChip(
-                    Icons.monitor_weight,
-                    "${lastWorkout.totalVolume.toInt()} kg",
-                    "Volume",
-                    Colors.orange,
+                    context,
+                    Icons.local_fire_department,
+                    "${lastWorkout.caloriesBurned} kcal",
+                    "Calories",
+                    Colors.blue,
                   ),
 
                   _buildChip(
+                    context,
                     Icons.timer,
                     "${lastWorkout.durationMinutes} min",
                     "Duration",
@@ -383,8 +384,6 @@ SizedBox(
       ),
     ),
     style: ElevatedButton.styleFrom(
-      backgroundColor: Colors.blue,
-      foregroundColor: Colors.white,
     ),
     onPressed: onWorkoutPressed,
   ),
@@ -395,6 +394,7 @@ SizedBox(
     );
   }
   Widget _buildChip(
+  BuildContext context,
   IconData icon,
   String value,
   String label,
@@ -433,7 +433,7 @@ SizedBox(
         Text(
           label,
           style: TextStyle(
-            color: Colors.grey.shade700,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 14,
           ),
         ),

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../models/exercise_set.dart';
 import '../models/exercise.dart';
+import '../models/daily_workout_stats.dart';
+import '../models/workout_plan.dart';
 import '../models/workout_session.dart';
 import '../services/storage_service.dart';
 import '../services/cloud_service.dart';
@@ -17,9 +19,12 @@ class WorkoutProvider extends ChangeNotifier {
   final CloudService cloud = CloudService();
 
   WorkoutSession? currentWorkout;
+  PlannedWorkoutDay? activePlannedWorkoutDay;
+  String? activeWorkoutPlanTitle;
   final List<WorkoutSession> history = [];
 
   Timer? _timer;
+  bool _finishingWorkout = false;
 
   int elapsedSeconds = 0;
   int caloriesBurned = 0;
@@ -33,6 +38,7 @@ class WorkoutProvider extends ChangeNotifier {
   String? cloudError;
 
   bool get workoutStarted => currentWorkout != null;
+  bool get isPlannedWorkoutInProgress => activePlannedWorkoutDay != null;
   bool get isLoggedIn => cloud.isLoggedIn;
   bool isInitializing = true;
 
@@ -196,7 +202,9 @@ class WorkoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void startWorkout(String day) {
+  bool startWorkout(String day) {
+    if (currentWorkout != null) return false;
+
     currentWorkout = WorkoutSession(
       day: day,
       date: DateTime.now(),
@@ -207,6 +215,33 @@ class WorkoutProvider extends ChangeNotifier {
 
     _startTimer();
     notifyListeners();
+    return true;
+  }
+
+  bool startPlannedWorkout(PlannedWorkoutDay day, {required String planTitle}) {
+    if (day.isRestDay || day.exercises.isEmpty || currentWorkout != null) {
+      return false;
+    }
+
+    final started = startWorkout('${day.dayName} · ${day.title}');
+    if (!started) return false;
+
+    activePlannedWorkoutDay = day;
+    activeWorkoutPlanTitle = planTitle;
+    currentWorkout!.plannedExerciseCount = day.exercises.length;
+    currentWorkout!.plannedSetCount = day.exercises.fold<int>(
+      0,
+      (total, exercise) => total + exercise.targetSets,
+    );
+    for (final plannedExercise in day.exercises) {
+      currentWorkout!.exercises.add(Exercise(
+        workoutDay: plannedExercise.muscleGroup,
+        name: plannedExercise.name,
+        sets: [],
+      ));
+    }
+    notifyListeners();
+    return true;
   }
 
   void addExercise(Exercise exercise) {
@@ -244,39 +279,77 @@ class WorkoutProvider extends ChangeNotifier {
   }
 
   Future<void> finishWorkout() async {
-    if (currentWorkout == null) return;
+    await _finalizeWorkout(endEarly: false);
+  }
 
+  Future<bool> endPlannedWorkoutEarly() {
+    return _finalizeWorkout(endEarly: true);
+  }
+
+  Future<bool> _finalizeWorkout({required bool endEarly}) async {
+    final workout = currentWorkout;
+    if (workout == null || _finishingWorkout) return false;
+
+    final plannedDay = activePlannedWorkoutDay;
+    if (plannedDay != null && !isPlannedWorkoutComplete && !endEarly) return false;
+    if (endEarly && plannedDay == null) return false;
+
+    _finishingWorkout = true;
     _stopTimer();
+    workout.completed = true;
+    workout.endedEarly = plannedDay != null && endEarly && !isPlannedWorkoutComplete;
+    workout.completedExerciseCount = plannedDay == null
+        ? workout.exercises.where((exercise) => exercise.sets.isNotEmpty).length
+        : plannedDay.exercises.asMap().entries.where((entry) {
+            return entry.key < workout.exercises.length &&
+                workout.exercises[entry.key].sets.length >= entry.value.targetSets;
+          }).length;
+    workout.endTime ??= DateTime.now();
+    workout.caloriesBurned = caloriesBurned;
 
-    currentWorkout!.completed = true;
-    currentWorkout!.endTime = DateTime.now();
-    currentWorkout!.caloriesBurned = caloriesBurned;
+    try {
+      if (!history.contains(workout)) history.insert(0, workout);
 
-    final finishedWorkout = currentWorkout!;
-    history.insert(0, finishedWorkout);
+      // Always save locally before clearing the active session.
+      await saveHistory();
 
-    // Always save locally first.
-    await saveHistory();
-
-    currentWorkout = null;
-    elapsedSeconds = 0;
-    caloriesBurned = 0;
-
-    notifyListeners();
-
-    // Upload in the background if signed in.
-    if (cloud.isLoggedIn) {
-      try {
-        finishedWorkout.cloudId = await cloud.uploadWorkout(finishedWorkout);
-        await saveHistory();
-        cloudError = null;
-      } catch (e) {
-        cloudError =
-            'Saved locally; cloud upload failed: '
-            '${e is CloudException ? e.message : e}';
-      }
+      currentWorkout = null;
+      activePlannedWorkoutDay = null;
+      activeWorkoutPlanTitle = null;
+      elapsedSeconds = 0;
+      caloriesBurned = 0;
       notifyListeners();
+
+      // Upload in the background if signed in.
+      if (cloud.isLoggedIn) {
+        try {
+          workout.cloudId = await cloud.uploadWorkout(workout);
+          await saveHistory();
+          cloudError = null;
+        } catch (e) {
+          cloudError =
+              'Saved locally; cloud upload failed: '
+              '${e is CloudException ? e.message : e}';
+        }
+        notifyListeners();
+      }
+      return true;
+    } finally {
+      _finishingWorkout = false;
     }
+  }
+
+  bool get isPlannedWorkoutComplete {
+    final plannedDay = activePlannedWorkoutDay;
+    final workout = currentWorkout;
+    if (plannedDay == null || workout == null) return false;
+    if (plannedDay.exercises.length != workout.exercises.length) return false;
+    for (var index = 0; index < plannedDay.exercises.length; index++) {
+      if (workout.exercises[index].sets.length < plannedDay.exercises[index].targetSets) {
+        return false;
+      }
+    }
+    return true;
   }
 
   Future<void> saveHistory() async {
@@ -309,6 +382,27 @@ class WorkoutProvider extends ChangeNotifier {
   int get totalExercises => currentWorkout?.exercises.length ?? 0;
 
   List<WorkoutSession> get workoutHistory => history;
+
+  DailyWorkoutStats get todayStats => DailyWorkoutStats.fromSessions(
+        history: history,
+        activeWorkout: currentWorkout,
+        activeElapsedSeconds: elapsedSeconds,
+        activeCaloriesBurned: caloriesBurned,
+        activeExercisesCompleted: _activeCompletedExerciseCount,
+      );
+
+  int get _activeCompletedExerciseCount {
+    final workout = currentWorkout;
+    if (workout == null) return 0;
+
+    final plannedDay = activePlannedWorkoutDay;
+    if (plannedDay == null) return workout.completedExercises;
+
+    return plannedDay.exercises.asMap().entries.where((entry) {
+      return entry.key < workout.exercises.length &&
+          workout.exercises[entry.key].sets.length >= entry.value.targetSets;
+    }).length;
+  }
 
   int get totalWorkouts => history.length;
 

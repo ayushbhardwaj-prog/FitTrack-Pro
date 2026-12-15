@@ -16,14 +16,15 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: colors.shadow.withOpacity(0.08),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
@@ -52,7 +53,7 @@ class StatCard extends StatelessWidget {
             title,
             style: const TextStyle(
               fontSize: 14,
-              color: Colors.grey,
+              color: colors.onSurfaceVariant,
               fontWeight: FontWeight.w500,
             ),
           ),

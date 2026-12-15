@@ -120,13 +120,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
 
-      const SnackBar(
+      SnackBar(
 
         content: Text(
           "Profile Saved Successfully! ✅",
         ),
 
-        backgroundColor: Colors.blue,
+        backgroundColor: Theme.of(context).colorScheme.primary,
 
       ),
 
@@ -135,6 +135,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
 Widget buildTextField(
+  BuildContext context,
   String title,
   TextEditingController controller,
   IconData icon,
@@ -160,7 +161,7 @@ Widget buildTextField(
           decoration: InputDecoration(
             prefixIcon: Icon(
               icon,
-              color: Colors.blue,
+              color: Theme.of(context).colorScheme.primary,
             ),
             filled: true,
             border: OutlineInputBorder(
@@ -174,6 +175,8 @@ Widget buildTextField(
 }
 
 Widget buildDropdown({
+
+  required BuildContext context,
 
   required String title,
 
@@ -225,7 +228,7 @@ Widget buildDropdown({
 
             prefixIcon: Icon(
               icon,
-              color: Colors.blue,
+              color: Theme.of(context).colorScheme.primary,
             ),
 
             filled: true,
@@ -276,6 +279,7 @@ Widget buildDropdown({
 }
 
  Widget buildGenderChip(
+  BuildContext context,
   String gender,
   IconData icon,
 ) {
@@ -287,20 +291,20 @@ Widget buildDropdown({
       icon,
       size: 18,
       color: selected
-          ? Colors.white
-          : Colors.blue,
+          ? Theme.of(context).colorScheme.onPrimary
+          : Theme.of(context).colorScheme.primary,
     ),
 
     label: Text(gender),
 
     selected: selected,
 
-    selectedColor: Colors.blue,
+    selectedColor: Theme.of(context).colorScheme.primary,
 
     labelStyle: TextStyle(
       color: selected
-          ? Colors.white
-          : Colors.black,
+          ? Theme.of(context).colorScheme.onPrimary
+          : Theme.of(context).colorScheme.onSurface,
       fontWeight: FontWeight.bold,
     ),
 
@@ -341,16 +345,16 @@ Widget buildDropdown({
 
                 CircleAvatar(
                   radius: 55,
-                  backgroundColor: Colors.blue,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
 
                   child: Text(
                     nameController.text.isEmpty
                         ? "?"
                         : nameController.text[0].toUpperCase(),
 
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 42,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onPrimary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -371,10 +375,10 @@ Widget buildDropdown({
 
                 const SizedBox(height: 6),
 
-                const Text(
+                Text(
                   "Keep pushing yourself 💪",
                   style: TextStyle(
-                    color: Colors.grey,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 16,
                   ),
                 ),
@@ -399,6 +403,7 @@ Widget buildDropdown({
           const SizedBox(height: 20),
 
           buildTextField(
+            context,
             "Name",
             nameController,
             Icons.person_outline,
@@ -424,16 +429,19 @@ Widget buildDropdown({
             children: [
 
               buildGenderChip(
+                context,
                 "Male",
                 Icons.male,
               ),
 
               buildGenderChip(
+                context,
                 "Female",
                 Icons.female,
               ),
 
               buildGenderChip(
+                context,
                 "Other",
                 Icons.people_outline,
               ),
@@ -448,6 +456,8 @@ Widget buildDropdown({
           //-----------------------------------
 
           buildDropdown(
+
+            context: context,
 
             title: "Age",
 
@@ -480,6 +490,8 @@ Widget buildDropdown({
 
           buildDropdown(
 
+            context: context,
+
             title: "Height",
 
             value: selectedHeight,
@@ -510,6 +522,8 @@ Widget buildDropdown({
           //-----------------------------------
 
           buildDropdown(
+
+            context: context,
 
             title: "Weight",
 
@@ -554,20 +568,35 @@ Widget buildDropdown({
             Consumer<ThemeProvider>(
               builder: (context, themeProvider, child) {
                 return Card(
-                  elevation: 3,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: SwitchListTile(
-                    secondary: const Icon(
-                      Icons.dark_mode,
-                      color: Colors.blue,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          Icon(Icons.palette_outlined,
+                              color: Theme.of(context).colorScheme.primary),
+                          const SizedBox(width: 12),
+                          const Text('Appearance', style: TextStyle(fontWeight: FontWeight.w600)),
+                        ]),
+                        const SizedBox(height: 14),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<ThemeMode>(
+                            showSelectedIcon: false,
+                            segments: const [
+                              ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(Icons.light_mode_outlined)),
+                              ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(Icons.dark_mode_outlined)),
+                              ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(Icons.settings_brightness_outlined)),
+                            ],
+                            selected: {themeProvider.themeMode},
+                            onSelectionChanged: (selection) {
+                              themeProvider.setThemeMode(selection.first);
+                            },
+                          ),
+                        ),
+                      ],
                     ),
-                    title: const Text("Dark Mode"),
-                    value: themeProvider.isDarkMode,
-                    onChanged: (value) {
-                      themeProvider.toggleTheme(value);
-                    },
                   ),
                 );
               },
@@ -590,8 +619,6 @@ Widget buildDropdown({
                   style: TextStyle(fontSize: 18),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),

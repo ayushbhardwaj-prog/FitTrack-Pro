@@ -59,7 +59,10 @@ class _SetEditorDialogState
     final reps =
         int.tryParse(repsController.text);
 
-    if (weight == null || reps == null) {
+    if (weight == null || !weight.isFinite || weight < 0 || reps == null || reps <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a non-negative weight and a positive whole number of reps.')),
+      );
       return;
     }
 
@@ -80,6 +83,7 @@ class _SetEditorDialogState
   }
   @override
 Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
   return SafeArea(
     child: Padding(
       padding: EdgeInsets.only(
@@ -103,7 +107,7 @@ Widget build(BuildContext context) {
                 width: 45,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade400,
+                  color: colors.outline,
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
@@ -186,9 +190,9 @@ Widget build(BuildContext context) {
                   icon: const Icon(Icons.delete_outline),
                   label: const Text("Delete Set"),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(
-                      color: Colors.red,
+                    foregroundColor: colors.error,
+                    side: BorderSide(
+                      color: colors.error,
                     ),
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
@@ -240,10 +244,6 @@ Widget build(BuildContext context) {
                           : "Save",
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          Colors.blue,
-                      foregroundColor:
-                          Colors.white,
                       minimumSize:
                           const Size.fromHeight(55),
                       shape: RoundedRectangleBorder(

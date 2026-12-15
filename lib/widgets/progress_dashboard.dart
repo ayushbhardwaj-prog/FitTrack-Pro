@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 
 class ProgressDashboard extends StatelessWidget {
-  final double volume;
+  final int calories;
   final int sets;
   final int exercises;
-  final int workouts;
+  final int durationSeconds;
 
   const ProgressDashboard({
     super.key,
-    required this.volume,
+    required this.calories,
     required this.sets,
     required this.exercises,
-    required this.workouts,
+    required this.durationSeconds,
   });
 
   Widget buildRow(
+    BuildContext context,
     IconData icon,
     Color color,
     String title,
@@ -60,6 +61,18 @@ class ProgressDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final duration = Duration(seconds: durationSeconds);
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60);
+    final durationLabel = hours > 0
+        ? '${hours}h ${minutes}m'
+        : duration.inMinutes > 0
+            ? '${duration.inMinutes} min'
+            : duration.inSeconds > 0
+                ? '${duration.inSeconds}s'
+                : '0 min';
+
     return Card(
       elevation: 6,
       shape: RoundedRectangleBorder(
@@ -71,37 +84,41 @@ class ProgressDashboard extends StatelessWidget {
           children: [
 
             buildRow(
-              Icons.local_fire_department,
-              Colors.orange,
-              "Total Volume",
-              "${volume.toInt()} kg",
+              context,
+              Icons.local_fire_department_outlined,
+              primary,
+              "Calories Burned",
+              "$calories kcal",
             ),
 
             const Divider(),
 
             buildRow(
+              context,
               Icons.layers,
-              Colors.blue,
-              "Sets",
+              primary,
+              "Sets Completed",
               sets.toString(),
             ),
 
             const Divider(),
 
             buildRow(
+              context,
               Icons.accessibility_new,
-              Colors.green,
-              "Exercises",
+              primary,
+              "Exercises Completed",
               exercises.toString(),
             ),
 
             const Divider(),
 
             buildRow(
-              Icons.fitness_center,
-              Colors.deepPurple,
-              "Workouts",
-              workouts.toString(),
+              context,
+              Icons.timer_outlined,
+              primary,
+              "Workout Duration",
+              durationLabel,
             ),
           ],
         ),

@@ -13,8 +13,6 @@ class HistoryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Workout History"),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
 
         actions: [
           IconButton(
@@ -85,6 +83,12 @@ class HistoryScreen extends StatelessWidget {
                     itemCount: provider.workoutHistory.length,
                     itemBuilder: (context, index) {
                       final workout = provider.workoutHistory[index];
+                      final exerciseSummary = workout.endedEarly
+                          ? '${workout.completedExercises} of ${workout.expectedExerciseCount} exercises (ended early)'
+                          : '${workout.totalExercises} exercises';
+                      final setSummary = workout.endedEarly
+                          ? '${workout.totalSets} of ${workout.expectedSetCount} sets'
+                          : '${workout.totalSets} sets';
 
                       return Dismissible(
                         key: ValueKey(workout.date),
@@ -157,8 +161,8 @@ class HistoryScreen extends StatelessWidget {
                               ),
                             ),
                             subtitle: Text(
-                              "${workout.totalExercises} exercises\n"
-                              "${workout.totalSets} sets\n"
+                              "$exerciseSummary\n"
+                              "$setSummary\n"
                               "Volume: ${workout.totalVolume.toStringAsFixed(0)} kg\n"
                               "🔥 Calories: ${workout.caloriesBurned} kcal\n"
                               "⏱ Duration: ${workout.durationMinutes} min",

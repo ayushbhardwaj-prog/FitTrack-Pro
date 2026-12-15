@@ -7,272 +7,95 @@ import '../providers/workout_provider.dart';
 class CurrentWorkoutCard extends StatelessWidget {
   final WorkoutSession workout;
   final VoidCallback onFinish;
+  final bool showFinishButton;
 
   const CurrentWorkoutCard({
     super.key,
     required this.workout,
     required this.onFinish,
+    this.showFinishButton = true,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Consumer<WorkoutProvider>(
-      builder: (context, provider, child) {
-        return Container(
-          margin: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+      builder: (context, provider, child) => Card(
+        margin: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+        child: Padding(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.lightBlueAccent.shade700,
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(.15),
-                blurRadius: 12,
-                offset: const Offset(0, 5),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              CircleAvatar(
+                backgroundColor: colors.primaryContainer,
+                foregroundColor: colors.primary,
+                child: const Icon(Icons.fitness_center),
               ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-
-              /// Header
-              Row(
-                children: [
-
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.fitness_center,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-
-                        const Text(
-                          "Current Workout",
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 14,
-                          ),
-                        ),
-
-                        Text(
-                          workout.day.toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(.15),
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-
-                        const Icon(
-                          Icons.fitness_center,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-
-                        const SizedBox(width: 6),
-
-                        Text(
-                          "${workout.totalExercises}",
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Current Workout', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+                  Text(workout.day.toUpperCase(), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                ]),
               ),
-
-              const SizedBox(height: 20),
-
-              /// Time + Calories
-              Row(
-                children: [
-
-                  Expanded(
-                    child: _buildStatCard(
-                      icon: Icons.timer_outlined,
-                      title: "Time",
-                      value: provider.formattedTime,
-                    ),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  Expanded(
-                    child: _buildStatCard(
-                      icon: Icons.local_fire_department,
-                      title: "Calories",
-                      value: "${provider.caloriesBurned}",
-                    ),
-                  ),
-                ],
-              ),
-
+              Chip(label: Text('${workout.totalExercises} exercises')),
+            ]),
+            const SizedBox(height: 18),
+            Row(children: [
+              Expanded(child: _WorkoutStat(icon: Icons.timer_outlined, label: 'Duration', value: provider.formattedTime)),
+              const SizedBox(width: 10),
+              Expanded(child: _WorkoutStat(icon: Icons.local_fire_department_outlined, label: 'Calories', value: '${provider.caloriesBurned}')),
+            ]),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: _WorkoutStat(icon: Icons.layers_outlined, label: 'Sets', value: '${workout.totalSets}')),
+              const SizedBox(width: 10),
+              Expanded(child: _WorkoutStat(icon: Icons.monitor_weight_outlined, label: 'Volume', value: '${workout.totalVolume.toStringAsFixed(0)} kg')),
+            ]),
+            if (showFinishButton) ...[
               const SizedBox(height: 18),
-
-              Row(
-                children: [
-
-                  Text(
-                    "${provider.caloriesBurned}",
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const Text(
-                    " / ",
-                    style: TextStyle(color: Colors.white70),
-                  ),
-
-                  Text(
-                    "${provider.calorieGoal} kcal",
-                    style: const TextStyle(
-                      color: Colors.white70,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 8),
-
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: LinearProgressIndicator(
-                  value: provider.calorieProgress,
-                  minHeight: 8,
-                  backgroundColor: Colors.white24,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(
-                    Colors.white,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 6),
-
-              Text(
-                "${provider.remainingCalories} kcal remaining",
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 13,
-                ),
-              ),
-
-              const SizedBox(height: 22),
               SizedBox(
                 width: double.infinity,
-                height: 52,
-                child: ElevatedButton.icon(
+                child: FilledButton.icon(
                   onPressed: onFinish,
                   icon: const Icon(Icons.check_circle_outline),
-                  label: const Text(
-                    "Finish Workout",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
+                  label: const Text('Finish Workout'),
                 ),
               ),
             ],
-          ),
-        );
-      },
+          ]),
+        ),
+      ),
     );
   }
+}
 
-  Widget _buildStatCard({
-    required IconData icon,
-    required String title,
-    required String value,
-  }) {
+class _WorkoutStat extends StatelessWidget {
+  const _WorkoutStat({required this.icon, required this.label, required this.value});
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 14,
-        horizontal: 12,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(.15),
-        borderRadius: BorderRadius.circular(18),
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(14),
       ),
-      child: Column(
-        children: [
-          Icon(
-            icon,
-            color: Colors.white,
-            size: 22,
-          ),
-
-          const SizedBox(height: 8),
-
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-            ),
-          ),
-
-          const SizedBox(height: 4),
-
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              maxLines: 1,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: Column(children: [
+        Icon(icon, color: colors.primary, size: 20),
+        const SizedBox(height: 6),
+        Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+        const SizedBox(height: 3),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(value, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        ),
+      ]),
     );
   }
 }

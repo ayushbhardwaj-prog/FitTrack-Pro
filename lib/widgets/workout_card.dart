@@ -25,9 +25,9 @@ class WorkoutCard extends StatelessWidget {
         vertical: 6,
       ),
       child: ListTile(
-        leading: const Icon(
+        leading: Icon(
           Icons.fitness_center,
-          color: Colors.blueGrey,
+          color: Theme.of(context).colorScheme.primary,
         ),
         title: Text(
           exercise,
@@ -39,9 +39,9 @@ class WorkoutCard extends StatelessWidget {
           "$weight kg • $sets Sets • $reps Reps",
         ),
         trailing: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.delete,
-            color: Colors.red,
+            color: Theme.of(context).colorScheme.error,
           ),
           onPressed: onDelete,
         ),

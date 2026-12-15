@@ -20,6 +20,7 @@ class _ExercisePickerState extends State<ExercisePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final exercises = exerciseDatabase.where((exercise) {
 
       if (!exercise.workoutTypes.contains(widget.workoutDay)) {
@@ -45,7 +46,7 @@ class _ExercisePickerState extends State<ExercisePicker> {
               width: 50,
               height: 5,
               decoration: BoxDecoration(
-                color: Colors.grey,
+                color: colors.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(20),
               ),
             ),

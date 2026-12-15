@@ -7,6 +7,10 @@ class WorkoutSession {
   DateTime? endTime;
   final List<Exercise> exercises;
   bool completed;
+  bool endedEarly;
+  int? completedExerciseCount;
+  int? plannedExerciseCount;
+  int? plannedSetCount;
   int caloriesBurned;
   int? cloudId;
 
@@ -17,6 +21,10 @@ class WorkoutSession {
     required this.startTime,
     this.endTime,
     this.completed = false,
+    this.endedEarly = false,
+    this.completedExerciseCount,
+    this.plannedExerciseCount,
+    this.plannedSetCount,
     this.caloriesBurned = 0,
     this.cloudId,
   });
@@ -28,6 +36,12 @@ class WorkoutSession {
       "startTime": startTime.toIso8601String(),
       "endTime": endTime?.toIso8601String(),
       "completed": completed,
+      if (endedEarly) "endedEarly": true,
+      if (completedExerciseCount != null)
+        "completedExerciseCount": completedExerciseCount,
+      if (plannedExerciseCount != null)
+        "plannedExerciseCount": plannedExerciseCount,
+      if (plannedSetCount != null) "plannedSetCount": plannedSetCount,
       "caloriesBurned": caloriesBurned,
       "exercises": exercises.map((e) => e.toJson()).toList(),
       if (cloudId != null) "cloudId": cloudId,
@@ -51,6 +65,10 @@ class WorkoutSession {
       endTime: json["endTime"] != null ? DateTime.parse(json["endTime"]) : null,
 
       completed: json["completed"] ?? false,
+      endedEarly: json["endedEarly"] ?? false,
+      completedExerciseCount: (json["completedExerciseCount"] as num?)?.toInt(),
+      plannedExerciseCount: (json["plannedExerciseCount"] as num?)?.toInt(),
+      plannedSetCount: (json["plannedSetCount"] as num?)?.toInt(),
       caloriesBurned: json["caloriesBurned"] ?? 0,
       cloudId: (json["cloudId"] ?? json["id"]) is num
           ? ((json["cloudId"] ?? json["id"]) as num).toInt()
@@ -63,6 +81,13 @@ class WorkoutSession {
   }
 
   int get totalExercises => exercises.length;
+
+  int get completedExercises =>
+      completedExerciseCount ?? exercises.where((exercise) => exercise.sets.isNotEmpty).length;
+
+  int get expectedExerciseCount => plannedExerciseCount ?? exercises.length;
+
+  int get expectedSetCount => plannedSetCount ?? totalSets;
 
   double get totalVolume {
     double volume = 0;

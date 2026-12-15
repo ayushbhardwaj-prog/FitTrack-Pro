@@ -17,10 +17,10 @@ class _BMIScreenState extends State<BMIScreen> {
   double bmi = 0;
   String result = "";
 
-  Color getBMIColor() {
+  Color getBMIColor(BuildContext context) {
     switch (result) {
       case "Underweight":
-        return Colors.blue;
+        return Theme.of(context).colorScheme.primary;
 
       case "Normal":
         return Colors.green;
@@ -32,7 +32,7 @@ class _BMIScreenState extends State<BMIScreen> {
         return Colors.red;
 
       default:
-        return Colors.grey;
+        return Theme.of(context).colorScheme.onSurfaceVariant;
     }
   }
 
@@ -67,8 +67,6 @@ class _BMIScreenState extends State<BMIScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("BMI Calculator"),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -86,10 +84,10 @@ class _BMIScreenState extends State<BMIScreen> {
 
             const SizedBox(height: 6),
 
-            const Text(
+            Text(
               "Calculate your Body Mass Index",
               style: TextStyle(
-                color: Colors.grey,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 16,
               ),
             ),
@@ -186,11 +184,11 @@ class _BMIScreenState extends State<BMIScreen> {
                 child: Column(
                   children: [
 
-                    const Text(
+                    Text(
                       "Your BMI",
                       style: TextStyle(
                         fontSize: 18,
-                        color: Colors.grey,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
 
@@ -199,7 +197,7 @@ class _BMIScreenState extends State<BMIScreen> {
                     CircleAvatar(
                       radius: 55,
                       backgroundColor:
-                          getBMIColor().withOpacity(.15),
+                          getBMIColor(context).withOpacity(.15),
                       child: Text(
                         bmi == 0
                             ? "--"
@@ -207,7 +205,7 @@ class _BMIScreenState extends State<BMIScreen> {
                         style: TextStyle(
                           fontSize: 34,
                           fontWeight: FontWeight.bold,
-                          color: getBMIColor(),
+                          color: getBMIColor(context),
                         ),
                       ),
                     ),
@@ -221,7 +219,7 @@ class _BMIScreenState extends State<BMIScreen> {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: getBMIColor(),
+                        color: getBMIColor(context),
                       ),
                     ),
 
@@ -231,14 +229,14 @@ class _BMIScreenState extends State<BMIScreen> {
 
                     const SizedBox(height: 15),
 
-                    const Row(
+                    Row(
                       mainAxisAlignment:
                           MainAxisAlignment.center,
                       children: [
 
                         Icon(
                           Icons.favorite,
-                          color: Colors.blue,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
 
                         SizedBox(width: 8),
@@ -255,11 +253,11 @@ class _BMIScreenState extends State<BMIScreen> {
 
                     const SizedBox(height: 8),
 
-                    const Text(
+                    Text(
                       "18.5 - 24.9",
                       style: TextStyle(
                         fontSize: 20,
-                        color: Colors.grey,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -271,7 +269,7 @@ class _BMIScreenState extends State<BMIScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: getBMIColor().withOpacity(.12),
+                          color: getBMIColor(context).withOpacity(.12),
                           borderRadius:
                               BorderRadius.circular(16),
                         ),
@@ -279,7 +277,7 @@ class _BMIScreenState extends State<BMIScreen> {
                           _getHealthMessage(),
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: getBMIColor(),
+                            color: getBMIColor(context),
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                           ),

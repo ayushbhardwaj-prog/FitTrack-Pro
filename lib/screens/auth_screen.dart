@@ -255,7 +255,6 @@ class _MainNavigationState extends State<MainNavigation> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
-        selectedItemColor: const Color(0xFF42A5F5),
         type: BottomNavigationBarType.fixed,
         onTap: (index) {
           setState(() => selectedIndex = index);
