@@ -562,7 +562,13 @@ class PlannedWorkoutCompletionScreen extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () {
+                      if (returnToPlan) {
+                        Navigator.of(context).pop();
+                      } else {
+                        Navigator.of(context).popUntil((route) => route.isFirst);
+                      }
+                    },
                     icon: const Icon(Icons.arrow_back),
                     label: Text(returnToPlan ? 'Finish & Return to Plan' : 'Finish & Return'),
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),

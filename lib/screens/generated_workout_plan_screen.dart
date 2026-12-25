@@ -146,6 +146,7 @@ class GeneratedWorkoutPlanScreen extends StatelessWidget {
           builder: (_) => GuidedWorkoutScreen(
             plannedDay: plannedDay,
             planTitle: provider.activeWorkoutPlanTitle ?? 'Workout Plan',
+            returnToPlan: false,
           ),
         ));
       } else {
@@ -160,7 +161,7 @@ class GeneratedWorkoutPlanScreen extends StatelessWidget {
     if (!started) return;
     if (!context.mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => GuidedWorkoutScreen(plannedDay: day, planTitle: plan.title),
+      builder: (_) => GuidedWorkoutScreen(plannedDay: day, planTitle: plan.title, returnToPlan: false),
     ));
   }
 }

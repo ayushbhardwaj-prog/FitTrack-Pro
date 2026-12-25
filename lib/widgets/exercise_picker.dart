@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/exercise_data.dart';
+import '../screens/exercise_guide_screen.dart';
 
 class ExercisePicker extends StatefulWidget {
   final Function(ExerciseTemplate) onSelected;
@@ -87,6 +88,13 @@ class _ExercisePickerState extends State<ExercisePicker> {
                     leading: const Icon(Icons.fitness_center),
                     title: Text(exercise.name),
                     subtitle: Text(exercise.muscleGroup),
+                    trailing: IconButton(
+                      tooltip: 'View exercise guide',
+                      icon: const Icon(Icons.menu_book_outlined),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => ExerciseGuideScreen(exerciseId: exercise.stableId),
+                      )),
+                    ),
 
                     onTap: () {
                       widget.onSelected(exercise);

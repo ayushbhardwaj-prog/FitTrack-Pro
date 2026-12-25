@@ -15,7 +15,10 @@ dependencies:
   shared_preferences: ^2.5.3
   provider: ^6.1.5
   http: ^1.6.0
+  url_launcher: ^6.3.3
   flutter_secure_storage: ^11.2.0
+  video_player: ^2.14.1
+  model_viewer_plus: ^1.10.0
 
 dev_dependencies:
   flutter_test:
@@ -25,3 +28,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/3d/character/fittrack_fitness_character.glb
+    - assets/3d/exercises/barbell_curl.glb
+    - assets/3d/exercises/open_exercises/

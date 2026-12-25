@@ -51,7 +51,7 @@ class StatCard extends StatelessWidget {
 
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               color: colors.onSurfaceVariant,
               fontWeight: FontWeight.w500,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/fitness_goals.dart';
+import '../providers/fitness_goals_provider.dart';
 import '../providers/theme_provider.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -549,6 +551,8 @@ Widget buildDropdown({
             },
 
           ),
+            const SizedBox(height: 10),
+            const _FitnessGoalsSection(),
             //-----------------------------------
       // Settings
       //-----------------------------------
@@ -633,5 +637,132 @@ Widget buildDropdown({
       ),
     );
   }
+}
+
+class _FitnessGoalsSection extends StatelessWidget {
+  const _FitnessGoalsSection();
+
+  Future<void> _edit(BuildContext context, FitnessGoals goals) async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _FitnessGoalsDialog(initial: goals),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Consumer<FitnessGoalsProvider>(
+    builder: (context, provider, _) {
+      final goals = provider.goals;
+      final colors = Theme.of(context).colorScheme;
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Icon(Icons.flag_outlined, color: colors.primary),
+                const SizedBox(width: 10),
+                Expanded(child: Text('Fitness Goals', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+                IconButton(tooltip: 'Edit fitness goals', onPressed: () => _edit(context, goals), icon: const Icon(Icons.edit_outlined)),
+              ]),
+              const SizedBox(height: 6),
+              Wrap(spacing: 10, runSpacing: 10, children: [
+                _goalItem(context, Icons.local_fire_department_outlined, '${goals.dailyCalories} kcal', 'Daily calories'),
+                _goalItem(context, Icons.timer_outlined, '${goals.dailyWorkoutMinutes} min', 'Daily workout time'),
+                _goalItem(context, Icons.calendar_month_outlined, '${goals.weeklyWorkoutDays} days', 'Weekly frequency'),
+              ]),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _goalItem(BuildContext context, IconData icon, String value, String label) => SizedBox(
+    width: 145,
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, size: 19, color: Theme.of(context).colorScheme.primary),
+      const SizedBox(width: 8),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(value, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+        Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      ])),
+    ]),
+  );
+}
+
+class _FitnessGoalsDialog extends StatefulWidget {
+  const _FitnessGoalsDialog({required this.initial});
+
+  final FitnessGoals initial;
+
+  @override
+  State<_FitnessGoalsDialog> createState() => _FitnessGoalsDialogState();
+}
+
+class _FitnessGoalsDialogState extends State<_FitnessGoalsDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _calories;
+  late final TextEditingController _minutes;
+  late final TextEditingController _days;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _calories = TextEditingController(text: '${widget.initial.dailyCalories}');
+    _minutes = TextEditingController(text: '${widget.initial.dailyWorkoutMinutes}');
+    _days = TextEditingController(text: '${widget.initial.weeklyWorkoutDays}');
+  }
+
+  @override
+  void dispose() {
+    _calories.dispose();
+    _minutes.dispose();
+    _days.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    await context.read<FitnessGoalsProvider>().save(FitnessGoals(
+      dailyCalories: int.parse(_calories.text),
+      dailyWorkoutMinutes: int.parse(_minutes.text),
+      weeklyWorkoutDays: int.parse(_days.text),
+    ));
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  String? _range(String? value, int min, int max, String unit) {
+    final parsed = int.tryParse(value ?? '');
+    if (parsed == null || parsed < min || parsed > max) {
+      return 'Enter $min–$max $unit';
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Fitness Goals'),
+    content: SizedBox(
+      width: 420,
+      child: Form(
+        key: _formKey,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextFormField(controller: _calories, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Daily calorie target (kcal)'), validator: (value) => _range(value, 50, 10000, 'kcal')),
+          const SizedBox(height: 12),
+          TextFormField(controller: _minutes, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Daily workout target (minutes)'), validator: (value) => _range(value, 5, 300, 'minutes')),
+          const SizedBox(height: 12),
+          TextFormField(controller: _days, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Weekly workout frequency (days)'), validator: (value) => _range(value, 1, 7, 'days')),
+        ]),
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+      FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save goals')),
+    ],
+  );
 }
 

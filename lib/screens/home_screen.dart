@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/daily_workout_stats.dart';
+import '../models/workout_activity_summary.dart';
+import '../providers/fitness_goals_provider.dart';
 import '../providers/workout_provider.dart';
+import '../widgets/daily_activity_rings.dart';
 import '../widgets/progress_dashboard.dart';
-import 'workout_planner_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onWorkoutPressed;
@@ -33,12 +35,14 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<WorkoutProvider>();
+    final goals = context.watch<FitnessGoalsProvider>().goals;
 
     final dailyStats = provider.todayStats;
-    final todaysWorkouts = provider.workoutHistory
+    final todaysSessions = provider.workoutHistory
         .where((session) => DailyWorkoutStats.isDateToday(session.date))
         .toList();
-    final lastWorkout = todaysWorkouts.isNotEmpty ? todaysWorkouts.first : null;
+    final lastWorkout = todaysSessions.isNotEmpty ? todaysSessions.first : null;
+    final activitySummary = WorkoutActivitySummary(todaysSessions);
 
     return Scaffold(
       appBar: AppBar(
@@ -81,6 +85,10 @@ class HomeScreen extends StatelessWidget {
 
             const SizedBox(height: 25),
 
+            DailyActivityRings(summary: activitySummary, goals: goals),
+
+            const SizedBox(height: 22),
+
             const Text(
               "Today's Progress",
               style: TextStyle(
@@ -99,59 +107,6 @@ class HomeScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 22),
-
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: Container(
-                color: Theme.of(context).colorScheme.surface,
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Icon(Icons.auto_awesome, color: Theme.of(context).colorScheme.primary, size: 28),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Text(
-                          'Workout Planner',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 22, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ]),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Build a training plan around your goals.',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 15),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.tonalIcon(
-                        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => const WorkoutPlannerScreen(),
-                        )),
-                        icon: const Icon(Icons.tune),
-                        label: const Text('Open Planner'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                          foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
-                          minimumSize: const Size.fromHeight(48),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 30),
 
             const Text(
               "Today's Activity",
@@ -182,9 +137,9 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                       title: const Text("Workouts Today"),
-                      subtitle: const Text("Completed and active sessions"),
+                      subtitle: const Text("Saved workout sessions today"),
                       trailing: Text(
-                        dailyStats.workoutsToday.toString(),
+                        todaysSessions.length.toString(),
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -242,7 +197,7 @@ class HomeScreen extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.all(20),
               child: Text(
-                "No workout sessions completed today.",
+                "No saved workout sessions today.",
                 style: TextStyle(fontSize: 18),
               ),
             ),

@@ -274,7 +274,7 @@ class _MainNavigationState extends State<MainNavigation> {
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.monitor_weight_outlined),
-            label: 'BMI',
+            label: 'Body Metrics',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),

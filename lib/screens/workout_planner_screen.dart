@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/workout_preferences.dart';
+import '../models/workout_plan.dart';
 import '../providers/workout_planner_provider.dart';
 import '../services/workout_recommendation_engine.dart';
 import 'generated_workout_plan_screen.dart';
@@ -116,16 +117,33 @@ class _PreferencesForm extends StatelessWidget {
                     label: (value) => value.label,
                     onSelected: (value) => _update(context, preferences.copyWith(sessionDuration: value)),
                   ),
+                  _section<TrainingStyle>(context, title: 'Training style', subtitle: 'Automatic picks a suitable split for your week.', icon: Icons.view_week_outlined, values: TrainingStyle.values, selected: preferences.trainingStyle, label: (v) => v.label, onSelected: (v) => _update(context, preferences.copyWith(trainingStyle: v, clearSelectedTemplate: true))),
+                  _section<PrimaryMuscleFocus>(context, title: 'Primary muscle focus', subtitle: 'Balanced keeps volume even across muscle groups.', icon: Icons.center_focus_strong, values: PrimaryMuscleFocus.values, selected: preferences.primaryMuscleFocus, label: (v) => v.label, onSelected: (v) => _update(context, preferences.copyWith(primaryMuscleFocus: v))),
+                  _section<TrainingIntensity>(context, title: 'Training intensity', subtitle: 'Adjusts sets and effort while keeping sessions manageable.', icon: Icons.bolt_outlined, values: TrainingIntensity.values, selected: preferences.trainingIntensity, label: (v) => v.label, onSelected: (v) => _update(context, preferences.copyWith(trainingIntensity: v))),
+                  _section<CardioPreference>(context, title: 'Cardio preference', subtitle: 'Controls optional conditioning recommendations.', icon: Icons.directions_run, values: CardioPreference.values, selected: preferences.cardioPreference, label: (v) => v.label, onSelected: (v) => _update(context, preferences.copyWith(cardioPreference: v))),
+                  _section<WorkoutLocation>(context, title: 'Workout location', subtitle: 'Home plans use exercises marked as home-friendly.', icon: Icons.home_outlined, values: WorkoutLocation.values, selected: preferences.workoutLocation, label: (v) => v.label, onSelected: (v) => _update(context, preferences.copyWith(workoutLocation: v))),
+                  _section<ExercisePreference>(context, title: 'Exercise preference', subtitle: 'A preference only; available equipment always takes priority.', icon: Icons.fitness_center, values: ExercisePreference.values, selected: preferences.exercisePreference, label: (v) => v.label, onSelected: (v) => _update(context, preferences.copyWith(exercisePreference: v))),
                   const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: () async {
-                        await context.read<WorkoutPlannerProvider>().updatePreferences(preferences);
+                        final generationPreferences = preferences.copyWith(
+                          clearSelectedTemplate: true,
+                          planCreationMode: PlanCreationMode.quickPlan,
+                        );
+                        final WorkoutPlan plan;
+                        try {
+                          plan = const WorkoutRecommendationEngine().generate(generationPreferences);
+                        } on ArgumentError catch (error) {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message.toString())));
+                          return;
+                        }
+                        await context.read<WorkoutPlannerProvider>().updatePreferences(generationPreferences);
                         if (!context.mounted) return;
                         Navigator.of(context).push(MaterialPageRoute<void>(
                           builder: (_) => GeneratedWorkoutPlanScreen(
-                            plan: const WorkoutRecommendationEngine().generate(preferences),
+                            plan: plan,
                           ),
                         ));
                       },
