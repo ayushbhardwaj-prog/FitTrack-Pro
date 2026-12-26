@@ -1,218 +1,251 @@
-# FitTrack Pro – Cloud Fitness Tracking System
+# FitTrack Pro
 
-## 1. Project Overview
+**A Flutter fitness-tracking app with workout planning, exercise guidance, body metrics, activity goals, and an optional cloud-backed workout history.**
 
-FitTrack Pro is a cloud-based fitness tracking system. Users can register,
-log in and store workout history through a FastAPI backend connected to
-a Flutter application.
+FitTrack Pro is a mobile application built with Flutter and Dart. It helps users plan training, record workout sessions, explore exercise demonstrations, monitor daily activity, and review their progress over time. An accompanying FastAPI service provides account authentication and cloud workout-history storage.
 
-The system demonstrates cloud computing concepts including virtual
-machines, Docker containers, networking, persistent storage, load
-balancing, orchestration, event-driven processing, security and backups.
+<p align="center">
+  <img src="screenshots/home-daily-activity-rings.jpg" alt="FitTrack Pro home dashboard with daily activity rings" width="260">
+  <img src="screenshots/workout-history.jpg" alt="FitTrack Pro workout history" width="260">
+  <img src="screenshots/exercise-hub.jpg" alt="FitTrack Pro Exercise Hub" width="260">
+</p>
 
-## 2. Architecture
+## Features
 
-Flutter Mobile Application
-        |
-        | HTTPS
-        v
-DuckDNS Domain + Caddy Reverse Proxy
-        |
-        v
-Google Cloud Compute Engine VM
-        |
-        +---- API Instance 1
-        |
-        +---- API Instance 2
-        |
-        +---- Redis Event Queue
-        |          |
-        |          v
-        |     Background Worker
-        |
-        +---- SQLite Database
-                   |
-                   v
-             Persistent Docker Volume
+### Dashboard and activity goals
+- Daily activity rings for calories burned, workout time, and workout completion.
+- Daily activity summary and latest workout information.
+- Configurable daily calorie and workout-time targets, plus a weekly workout-day goal.
+- Activity is calculated from saved workout records; partially completed sessions contribute their recorded activity without being treated as completed workouts.
 
-## 3. Technology Stack
+### Workout tracking
+- Start, track, and finish workout sessions.
+- Record exercises, sets, repetitions, and weights.
+- Track session duration, calories, and training volume where available.
+- Handle completed and early-ended sessions separately.
+- Review a workout completion summary.
 
-| Component | Technology | Purpose |
-|---|---|---|
-| Cloud infrastructure | Google Compute Engine | Hosts the application |
-| Operating system | Ubuntu 24.04 | VM operating system |
-| Backend | FastAPI | REST API |
-| API containers | Docker | Isolated API instances |
-| Container management | Docker Compose | Starts and manages services |
-| Reverse proxy | Caddy | HTTPS and load balancing |
-| DNS | DuckDNS | Domain name |
-| TLS | Let's Encrypt via Caddy | HTTPS encryption |
-| Database | SQLite | Workout and user data |
-| Cache and queue | Redis 7 | Event queue |
-| Background processing | Python worker | Processes workout events |
+### Workout planning
+- Generate a workout plan using training preferences.
+- Browse existing workout templates and training splits.
+- Review a weekly schedule, training days, and recovery days.
+- Start workouts from the planned schedule.
 
-## 4. Running the System
+### Exercise Hub
+- Browse and search the exercise library.
+- Filter exercises by muscle group.
+- View exercise instructions and bundled demonstration media.
+- Suggest an exercise for possible inclusion.
+- The 3D Exercise Studio is presented as a preview / coming-soon area; it is not represented as a complete interactive 3D exercise library.
 
-Requirements:
-- Docker
-- Docker Compose
-- Environment configuration in .env
+### Workout history
+- Day, Week, and Month views with date navigation.
+- Session-level details and completion status.
+- Weekly activity summaries and charts.
+- Monthly activity calendar and consistency overview.
+- Existing workout records can be deleted from history.
 
-Start the complete system:
+### Body Metrics
+- BMI calculator with metric and imperial unit options.
+- Weight-entry history and progress overview.
+- Optional body measurements.
+- Waist-to-height ratio display.
 
-    docker compose up -d --build
+### Profile and preferences
+- Edit personal profile details.
+- Configure daily and weekly fitness goals.
+- Choose light, dark, or system appearance.
 
-Check services:
+## Screenshots
 
-    docker compose ps
+### Home and activity tracking
+<p>
+  <img src="screenshots/home-daily-activity-rings.jpg" alt="Home dashboard activity rings" width="250">
+  <img src="screenshots/home-dashboard-stats.jpg" alt="Home dashboard workout statistics" width="250">
+</p>
 
-Check API health locally:
+### Workout planning and sessions
+<p>
+  <img src="screenshots/workout-options.jpg" alt="Workout options" width="250">
+  <img src="screenshots/workout-plan.jpg" alt="Weekly workout plan" width="250">
+  <img src="screenshots/workout-completion.jpg" alt="Workout completion summary" width="250">
+</p>
 
-    curl http://127.0.0.1:8001/health
+### Exercise Hub and library
+<p>
+  <img src="screenshots/exercise-hub.jpg" alt="Exercise Hub" width="250">
+  <img src="screenshots/exercise-library.jpg" alt="Exercise Library" width="250">
+</p>
 
-Check public HTTPS endpoint:
+### History, body metrics, and profile
+<p>
+  <img src="screenshots/workout-history.jpg" alt="Workout history" width="250">
+  <img src="screenshots/body-metrics.jpg" alt="Body Metrics" width="250">
+  <img src="screenshots/body-metrics-progress.jpg" alt="Body metrics progress" width="250">
+  <img src="screenshots/profile.jpg" alt="Profile and fitness goals" width="250">
+</p>
 
-    curl https://fittrackcloud.duckdns.org/health
+## Technology stack
 
-API documentation:
+| Area | Technologies |
+|---|---|
+| Mobile application | Flutter, Dart |
+| State management | Provider |
+| Local preferences and data | shared_preferences |
+| Secure credential storage | flutter_secure_storage |
+| HTTP communication | http |
+| External links | url_launcher |
+| Video playback | video_player |
+| 3D model preview | model_viewer_plus |
+| Backend API | Python, FastAPI, Pydantic |
+| Authentication | JWT bearer tokens, pwdlib password hashing |
+| Database | SQLite |
+| Queue / background processing | Redis, Python worker |
+| Containers | Docker, Docker Compose |
+| HTTPS and reverse proxy | Caddy |
+| Cloud hosting | Google Cloud Compute Engine |
+| DNS | DuckDNS |
 
-    https://fittrackcloud.duckdns.org/docs
+## Architecture overview
 
-## 5. Authentication and API
+The Flutter app stores app preferences and workout-related data locally, and can connect to the FitTrack Cloud API for account-based workout history.
 
-The backend provides:
-- POST /auth/register
-- POST /auth/login
-- GET /workouts
-- POST /workouts
-- DELETE /workouts/{workout_id}
-- GET /health
+The backend deployment uses two FastAPI containers behind Caddy. Both API instances use the persistent SQLite data volume. Redis provides a queue consumed by a separate background worker.
 
-Authentication uses JWT bearer tokens. Passwords are stored as
-password hashes rather than plaintext.
+```text
+Flutter application
+  | \
+  |  \ Local app data and preferences
+  |    (device storage)
+  |
+  | HTTPS + JWT bearer token
+  v
+DuckDNS domain
+  |
+Caddy reverse proxy
+  |
+  +-------------------+
+  |                   |
+FastAPI API 1      FastAPI API 2
+  |                   |
+  +---------+---------+
+            |
+     SQLite persistent volume
 
-Workout endpoints require authentication.
+Redis queue  --->  Python background worker
+```
 
-## 6. Storage and Persistence
+The deployed API base URL currently configured in the app is:
 
-Workout data is stored in SQLite at:
+`https://fittrackcloud.duckdns.org`
 
-    /data/fittrack.db
+## Getting started
 
-The database is mounted through the persistent Docker volume
-fittrack_data.
+### Prerequisites
+- Flutter SDK compatible with the Dart SDK constraint in `pubspec.yaml` (`^3.12.2`).
+- Android Studio / Android SDK or Xcode for the target device.
+- Git.
 
-Redis uses a separate persistent volume named redis_data.
+### Run the Flutter application
 
-The database volume survives API container recreation. The two API
-instances share the same SQLite database file on the VM.
+```bash
+git clone https://github.com/ayushbhardwaj-prog/FitTrack-Pro.git
+cd FitTrack-Pro
+flutter pub get
+flutter run
+```
 
-SQLite was selected for this small prototype. A managed database
-such as Google Cloud SQL would be a future alternative for larger
-production workloads.
+If you are opening the project in an IDE, open the repository root (the folder containing `pubspec.yaml`).
 
-## 7. Load Balancing and Orchestration
+### Flutter dependencies
 
-Two FastAPI containers run as separate API instances.
+The app's declared runtime packages include:
 
-Caddy reverse proxies requests to both instances and performs
-health checks.
+- `provider`
+- `shared_preferences`
+- `http`
+- `url_launcher`
+- `flutter_secure_storage`
+- `video_player`
+- `model_viewer_plus`
+- `cupertino_icons`
 
-Failover was tested by stopping one API container while sending
-repeated requests to the HTTPS health endpoint. Requests continued
-to succeed through the remaining instance.
+See [`pubspec.yaml`](pubspec.yaml) for the authoritative package versions.
 
-Docker Compose manages service startup, dependencies and restart
-policies.
+## Cloud backend
 
-## 8. Event-Driven Processing
+The backend source and deployment files are in [`backend/`](backend/).
 
-When a workout is completed, an event is published to the Redis
-queue:
+For backend-specific setup, environment configuration, Docker Compose instructions, API endpoints, and deployment notes, see [`backend/README.md`](backend/README.md).
 
-    fittrack:workout_events
+### API overview
 
-A separate Python worker consumes events and generates workout
-summaries.
+The implemented API includes:
 
-The worker includes:
-- Event processing
-- Duplicate event detection
-- Retry handling
-- Dead-letter queue for failed events
+| Method | Endpoint | Purpose | Authentication |
+|---|---|---|---|
+| `GET` | `/` | API welcome response and docs path | No |
+| `GET` | `/health` | Health check | No |
+| `POST` | `/auth/register` | Create an account | No |
+| `POST` | `/auth/login` | Sign in and receive a JWT | No |
+| `GET` | `/auth/me` | Return the authenticated account | Yes |
+| `POST` | `/workouts` | Save a workout for the authenticated account | Yes |
+| `GET` | `/workouts` | List the authenticated account's workouts | Yes |
+| `DELETE` | `/workouts/{workout_id}` | Delete one of the authenticated account's workouts | Yes |
 
-A managed alternative would be a cloud message queue with a
-serverless function.
+Interactive API documentation is available at `/docs` when the backend is running.
 
-## 9. Security
+## Data and security notes
 
-- JWT bearer-token authentication.
-- Password hashing.
-- HTTPS through Caddy and TLS certificates.
-- Environment variables loaded from .env.
-- .env excluded from Git through .gitignore.
-- API containers are accessed through localhost ports.
-- Public HTTP/HTTPS traffic enters through Caddy.
-- SSH access is used for server administration.
-- Docker and application logs support troubleshooting.
+- The app uses local storage for supported device-side data and preferences.
+- Cloud account tokens are stored using Flutter Secure Storage.
+- The backend stores password hashes rather than plaintext passwords.
+- Protected API requests use JWT bearer authentication.
+- Backend secrets are supplied through environment configuration; do not commit `.env` files or real credentials.
+- SQLite data is stored in a Docker named volume in the provided Compose deployment.
 
-Never commit passwords, tokens or private keys.
+## Third-party exercise media
 
-## 10. Backup and Recovery
+Exercise demonstration media used by the app is attributed to the **Open Exercises Dataset by Laurent Wu**, licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)**.
 
-The SQLite database is backed up using:
+Attribution, source links, licensing, and the mapping/modifications made for FitTrack Pro are documented in [`THIRD_PARTY_ASSETS.md`](THIRD_PARTY_ASSETS.md).
 
-    /usr/local/bin/fittrack-backup.sh
+## Project structure
 
-Backups are stored under:
+```text
+FitTrack-Pro/
+├── assets/
+│   └── 3d/
+├── backend/
+│   ├── main.py
+│   ├── worker.py
+│   ├── requirements.txt
+│   ├── Dockerfile
+│   ├── compose.yaml
+│   └── Caddyfile
+├── lib/
+│   ├── data/
+│   ├── models/
+│   ├── providers/
+│   ├── screens/
+│   ├── services/
+│   ├── theme/
+│   └── widgets/
+├── screenshots/
+├── pubspec.yaml
+├── THIRD_PARTY_ASSETS.md
+└── README.md
+```
 
-    /var/backups/fittrack/
+## Roadmap
 
-A cron job runs the backup script daily at 02:00 UTC.
-The script retains the latest seven days of local backups.
+Potential future improvements include:
+- Complete the interactive 3D Exercise Studio.
+- Expand analytics and progress visualizations.
+- Add more robust automated backup and recovery workflows.
+- Improve backend observability and deployment automation.
+- Evaluate a managed database and messaging service as usage grows.
 
-A backup was manually tested and restored to a separate SQLite
-database file. The restored database passed PRAGMA integrity_check.
+## License
 
-Recovery objectives for this prototype:
-
-- Target RPO: up to 24 hours, based on daily backups.
-- Target RTO: approximately 1 hour for manual restoration.
-
-These are project targets, not measured service guarantees.
-
-Current limitation: backups are stored on the same VM. Off-site
-backup storage is a future improvement.
-
-A replica is not a backup: replication helps availability, while
-backups provide recovery from accidental deletion or corruption.
-
-## 11. Cost Considerations
-
-The project uses a Google Cloud Compute Engine VM and supporting
-services.
-
-Potential costs include:
-- VM compute time
-- Persistent disk storage
-- Network egress
-- External IP address
-- Backup storage
-- Domain and TLS renewal services where applicable
-
-DuckDNS and Let's Encrypt provide free services under their
-respective usage terms. Docker, FastAPI, Redis and SQLite are
-open-source software.
-
-Actual cloud costs depend on region, machine type, disk size,
-network traffic and billing configuration. Check Google Cloud
-Billing for the real project cost.
-
-## 12. Limitations and Future Improvements
-
-- Move SQLite to a managed database such as Cloud SQL.
-- Store backups off-site in cloud object storage.
-- Consider managed messaging and serverless functions.
-- Add monitoring and alerting.
-- Improve automated recovery and deployment.
-- Evaluate Kubernetes for larger-scale orchestration.
+The FitTrack Pro application source code's license should be specified by the repository owner. Third-party exercise media remains subject to its own CC BY 4.0 license; see [`THIRD_PARTY_ASSETS.md`](THIRD_PARTY_ASSETS.md).
