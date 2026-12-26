@@ -1,89 +1,111 @@
 # FitTrack Pro
 
-**A Flutter fitness-tracking app with workout planning, exercise guidance, body metrics, activity goals, and an optional cloud-backed workout history.**
+**A Flutter fitness-tracking app for planning workouts, tracking training sessions, exploring exercises, and monitoring activity and body metrics.**
 
-FitTrack Pro is a mobile application built with Flutter and Dart. It helps users plan training, record workout sessions, explore exercise demonstrations, monitor daily activity, and review their progress over time. An accompanying FastAPI service provides account authentication and cloud workout-history storage.
+FitTrack Pro is a mobile application built with Flutter and Dart. It brings workout planning, guided session tracking, an exercise library, daily activity goals, workout history, and body metrics into one app. An accompanying FastAPI backend provides account authentication and optional cloud-backed workout history.
 
 <p align="center">
-  <img src="screenshots/home-daily-activity-rings.jpg" alt="FitTrack Pro home dashboard with daily activity rings" width="260">
-  <img src="screenshots/workout-history.jpg" alt="FitTrack Pro workout history" width="260">
-  <img src="screenshots/exercise-hub.jpg" alt="FitTrack Pro Exercise Hub" width="260">
+  <img src="screenshots/home-daily-activity-rings.jpeg" alt="FitTrack Pro Home dashboard showing daily activity rings for calories, workout time, and workout completion" width="250">
 </p>
+
+<p align="center">
+  <em>Home dashboard — daily activity rings and goal progress.</em>
+</p>
+
+---
 
 ## Features
 
-### Dashboard and activity goals
-- Daily activity rings for calories burned, workout time, and workout completion.
-- Daily activity summary and latest workout information.
-- Configurable daily calorie and workout-time targets, plus a weekly workout-day goal.
-- Activity is calculated from saved workout records; partially completed sessions contribute their recorded activity without being treated as completed workouts.
+### Home dashboard and daily activity
 
-### Workout tracking
-- Start, track, and finish workout sessions.
-- Record exercises, sets, repetitions, and weights.
-- Track session duration, calories, and training volume where available.
-- Handle completed and early-ended sessions separately.
-- Review a workout completion summary.
+- Daily activity rings for calories burned, workout duration, and completed-workout progress.
+- Daily progress summary and latest workout information.
+- Daily calorie and workout-time targets, plus a weekly workout-day goal.
+- Activity is calculated from saved workout records. Early-ended sessions contribute their recorded activity but do not count as completed workouts.
 
-### Workout planning
+<p align="center">
+  <img src="screenshots/home-todays-progress.jpeg" alt="Home screen showing today's progress and activity totals" width="245">
+  <img src="screenshots/home-latest-workout.jpeg" alt="Home screen showing the latest legs workout and workout statistics" width="245">
+</p>
+
+### Workout planning and tracking
+
 - Generate a workout plan using training preferences.
 - Browse existing workout templates and training splits.
-- Review a weekly schedule, training days, and recovery days.
+- View a weekly schedule with training days and recovery days.
 - Start workouts from the planned schedule.
+- Track exercises, sets, repetitions, weights, and workout progress.
+- Record workout duration, calories, and training volume where available.
+- Distinguish completed workouts from sessions ended early.
+- View a workout completion summary.
 
-### Exercise Hub
+<p align="center">
+  <img src="screenshots/workout-dashboard-options.jpeg" alt="Workout screen with workout planning and training options" width="245">
+  <img src="screenshots/workout-category-selection.jpeg" alt="Workout category selection for chest, back, legs, shoulders, arms, and cardio" width="245">
+  <img src="screenshots/workout-template-selection.jpeg" alt="Choose an existing workout template" width="245">
+  <img src="screenshots/weekly-workout-plan.jpeg" alt="Weekly workout plan with training and recovery days" width="245">
+</p>
+
+<p align="center">
+  <img src="screenshots/workout-plan-overview.jpeg" alt="Workout plan overview with training preferences and weekly schedule" width="245">
+  <img src="screenshots/legs-workout-session-set-tracking.jpeg" alt="Legs workout session showing set tracking and exercise completion" width="245">
+  <img src="screenshots/legs-workout-session-exercise-progress.jpeg" alt="Legs workout session showing exercise progress, sets, and repetitions" width="245">
+</p>
+
+<p align="center">
+  <img src="screenshots/workout-completion-summary.jpeg" alt="Workout completed summary with exercises, sets, duration, and volume" width="245">
+</p>
+
+### Exercise Hub and library
+
 - Browse and search the exercise library.
 - Filter exercises by muscle group.
 - View exercise instructions and bundled demonstration media.
 - Suggest an exercise for possible inclusion.
-- The 3D Exercise Studio is presented as a preview / coming-soon area; it is not represented as a complete interactive 3D exercise library.
+- The 3D Exercise Studio is presented as a coming-soon preview, not as a completed interactive 3D exercise library.
+
+<p align="center">
+  <img src="screenshots/exercise-hub.jpeg" alt="Exercise Hub with Exercise Library, 3D Exercise Studio preview, and Suggest an Exercise" width="245">
+  <img src="screenshots/exercise-library.jpeg" alt="Exercise Library with search, muscle group filters, and exercise entries" width="245">
+</p>
 
 ### Workout history
+
 - Day, Week, and Month views with date navigation.
 - Session-level details and completion status.
 - Weekly activity summaries and charts.
 - Monthly activity calendar and consistency overview.
 - Existing workout records can be deleted from history.
 
+<p align="center">
+  <img src="screenshots/workout-history-day-view.jpeg" alt="Workout History day view showing daily workout totals and sessions" width="245">
+</p>
+
 ### Body Metrics
+
 - BMI calculator with metric and imperial unit options.
 - Weight-entry history and progress overview.
 - Optional body measurements.
 - Waist-to-height ratio display.
 
+<p align="center">
+  <img src="screenshots/body-metrics-overview.jpeg" alt="Body Metrics overview with latest measurements and BMI calculator" width="245">
+  <img src="screenshots/body-metrics-bmi-calculator.jpeg" alt="BMI calculator with metric and imperial units" width="245">
+  <img src="screenshots/body-metrics-progress.jpeg" alt="Body Metrics progress and weight history" width="245">
+</p>
+
 ### Profile and preferences
+
 - Edit personal profile details.
-- Configure daily and weekly fitness goals.
+- Configure daily calorie, daily workout-time, and weekly workout-day goals.
 - Choose light, dark, or system appearance.
 
-## Screenshots
-
-### Home and activity tracking
-<p>
-  <img src="screenshots/home-daily-activity-rings.jpg" alt="Home dashboard activity rings" width="250">
-  <img src="screenshots/home-dashboard-stats.jpg" alt="Home dashboard workout statistics" width="250">
+<p align="center">
+  <img src="screenshots/profile-personal-information.jpeg" alt="Profile screen with personal information" width="245">
+  <img src="screenshots/profile-fitness-goals-and-settings.jpeg" alt="Profile screen with fitness goals and appearance settings" width="245">
 </p>
 
-### Workout planning and sessions
-<p>
-  <img src="screenshots/workout-options.jpg" alt="Workout options" width="250">
-  <img src="screenshots/workout-plan.jpg" alt="Weekly workout plan" width="250">
-  <img src="screenshots/workout-completion.jpg" alt="Workout completion summary" width="250">
-</p>
-
-### Exercise Hub and library
-<p>
-  <img src="screenshots/exercise-hub.jpg" alt="Exercise Hub" width="250">
-  <img src="screenshots/exercise-library.jpg" alt="Exercise Library" width="250">
-</p>
-
-### History, body metrics, and profile
-<p>
-  <img src="screenshots/workout-history.jpg" alt="Workout history" width="250">
-  <img src="screenshots/body-metrics.jpg" alt="Body Metrics" width="250">
-  <img src="screenshots/body-metrics-progress.jpg" alt="Body metrics progress" width="250">
-  <img src="screenshots/profile.jpg" alt="Profile and fitness goals" width="250">
-</p>
+---
 
 ## Technology stack
 
@@ -91,14 +113,14 @@ FitTrack Pro is a mobile application built with Flutter and Dart. It helps users
 |---|---|
 | Mobile application | Flutter, Dart |
 | State management | Provider |
-| Local preferences and data | shared_preferences |
-| Secure credential storage | flutter_secure_storage |
-| HTTP communication | http |
-| External links | url_launcher |
-| Video playback | video_player |
-| 3D model preview | model_viewer_plus |
-| Backend API | Python, FastAPI, Pydantic |
-| Authentication | JWT bearer tokens, pwdlib password hashing |
+| Local preferences and data | `shared_preferences` |
+| Secure credential storage | `flutter_secure_storage` |
+| HTTP communication | `http` |
+| External links | `url_launcher` |
+| Video playback | `video_player` |
+| 3D model preview | `model_viewer_plus` |
+| Backend API | Python, FastAPI |
+| Authentication | JWT bearer tokens, `pwdlib` password hashing |
 | Database | SQLite |
 | Queue / background processing | Redis, Python worker |
 | Containers | Docker, Docker Compose |
@@ -106,9 +128,11 @@ FitTrack Pro is a mobile application built with Flutter and Dart. It helps users
 | Cloud hosting | Google Cloud Compute Engine |
 | DNS | DuckDNS |
 
+See [`pubspec.yaml`](pubspec.yaml) for the authoritative Flutter package versions and [`backend/requirements.txt`](backend/requirements.txt) for the Python backend dependencies.
+
 ## Architecture overview
 
-The Flutter app stores app preferences and workout-related data locally, and can connect to the FitTrack Cloud API for account-based workout history.
+The Flutter app stores supported app preferences and device-side data locally. It can also connect to the FitTrack Cloud API for account-based workout history.
 
 The backend deployment uses two FastAPI containers behind Caddy. Both API instances use the persistent SQLite data volume. Redis provides a queue consumed by a separate background worker.
 
@@ -142,6 +166,7 @@ The deployed API base URL currently configured in the app is:
 ## Getting started
 
 ### Prerequisites
+
 - Flutter SDK compatible with the Dart SDK constraint in `pubspec.yaml` (`^3.12.2`).
 - Android Studio / Android SDK or Xcode for the target device.
 - Git.
@@ -155,7 +180,7 @@ flutter pub get
 flutter run
 ```
 
-If you are opening the project in an IDE, open the repository root (the folder containing `pubspec.yaml`).
+Open the repository root (the folder containing `pubspec.yaml`) in your IDE.
 
 ### Flutter dependencies
 
@@ -170,7 +195,7 @@ The app's declared runtime packages include:
 - `model_viewer_plus`
 - `cupertino_icons`
 
-See [`pubspec.yaml`](pubspec.yaml) for the authoritative package versions.
+Refer to [`pubspec.yaml`](pubspec.yaml) for package versions.
 
 ## Cloud backend
 
@@ -240,6 +265,7 @@ FitTrack-Pro/
 ## Roadmap
 
 Potential future improvements include:
+
 - Complete the interactive 3D Exercise Studio.
 - Expand analytics and progress visualizations.
 - Add more robust automated backup and recovery workflows.
